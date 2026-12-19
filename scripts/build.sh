@@ -12,17 +12,18 @@ BUILD_TOOLS_VERSION="${BUILD_TOOLS_VERSION:-36.1.0}"
 TOOLS="$SDK_ROOT/build-tools/$BUILD_TOOLS_VERSION"
 ANDROID_JAR="$SDK_ROOT/platforms/android-$SDK_PLATFORM/android.jar"
 if [[ -n "${JAVA_HOME:-}" ]]; then export PATH="$JAVA_HOME/bin:$PATH"; fi
-for tool in java javac jar keytool sha256sum; do command -v "$tool" >/dev/null; done
+for tool in java keytool sha256sum; do command -v "$tool" >/dev/null; done
 for tool in aapt d8 zipalign apksigner; do
   [[ -x "$TOOLS/$tool" ]] || { echo "Missing $TOOLS/$tool; install build-tools;$BUILD_TOOLS_VERSION" >&2; exit 1; }
 done
 [[ -f "$ANDROID_JAR" ]] || { echo "Missing $ANDROID_JAR; install platforms;android-$SDK_PLATFORM" >&2; exit 1; }
 
-mkdir -p build/classes build/dex dist
+mkdir -p build/dex dist
+classes=$(mktemp -d build/classes.XXXXXXXX)
 "$TOOLS/aapt" package -f -m -J build -M app/AndroidManifest.xml -S app/res -I "$ANDROID_JAR" -F build/unsigned.apk
 "$TOOLS/apksigner" version >/dev/null
-javac -source 8 -target 8 -classpath "$ANDROID_JAR" -d build/classes build/local/zipshortcut/R.java app/src/local/zipshortcut/*.java
-jar cf build/classes.jar -C build/classes .
+java -m jdk.compiler/com.sun.tools.javac.Main -source 8 -target 8 -classpath "$ANDROID_JAR" -d "$classes" build/local/nelphone/R.java app/src/local/zipshortcut/*.java
+java -m jdk.jartool/sun.tools.jar.Main cf build/classes.jar -C "$classes" .
 "$TOOLS/d8" --lib "$ANDROID_JAR" --min-api 26 --output build/dex build/classes.jar
 cp build/dex/classes.dex build/classes.dex
 (cd build && "$TOOLS/aapt" add unsigned.apk classes.dex)
@@ -49,7 +50,7 @@ else
 fi
 export KEYSTORE_PASSWORD KEY_PASSWORD
 "$TOOLS/apksigner" sign --ks "$KEYSTORE_PATH" --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEY_PASSWORD \
-  --ks-key-alias "$KEY_ALIAS" --out dist/talk-to-dot.apk build/aligned.apk
-"$TOOLS/apksigner" verify --verbose dist/talk-to-dot.apk
-(cd dist && sha256sum talk-to-dot.apk > SHA256SUMS.txt)
-echo 'Built dist/talk-to-dot.apk and dist/SHA256SUMS.txt'
+  --ks-key-alias "$KEY_ALIAS" --out dist/nelphone.apk build/aligned.apk
+"$TOOLS/apksigner" verify --verbose dist/nelphone.apk
+(cd dist && sha256sum nelphone.apk > SHA256SUMS.txt)
+echo 'Built dist/nelphone.apk and dist/SHA256SUMS.txt'

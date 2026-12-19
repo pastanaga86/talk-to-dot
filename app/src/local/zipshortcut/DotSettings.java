@@ -1,9 +1,9 @@
-package local.zipshortcut;
+package local.nelphone;
 
 import android.content.Context;
 
 final class DotSettings {
-    static final String DEFAULT_NAME = "zip";
+    static final String DEFAULT_NAME = "";
 
     static String name(Context context) {
         String name = context.getSharedPreferences("shortcut", 0)

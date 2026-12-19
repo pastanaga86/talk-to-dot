@@ -1,4 +1,4 @@
-package local.zipshortcut;
+package local.nelphone;
 
 import android.content.ComponentName;
 import android.content.Context;
@@ -16,12 +16,12 @@ final class IconSettings {
         }
     }
     static final Choice[] CHOICES = {
-        new Choice("frog", "Frog", "MainActivity", R.drawable.icon_frog),
-        new Choice("cat", "Cat", "IconCat", R.drawable.icon_cat),
-        new Choice("fox", "Fox", "IconFox", R.drawable.icon_fox),
-        new Choice("bear", "Bear", "IconBear", R.drawable.icon_bear),
-        new Choice("owl", "Owl", "IconOwl", R.drawable.icon_owl),
-        new Choice("classic", "Classic D", "IconClassic", R.drawable.icon)
+        new Choice("frog", "Rana", "MainActivity", R.drawable.icon_frog),
+        new Choice("cat", "Gato", "IconCat", R.drawable.icon_cat),
+        new Choice("fox", "Zorro", "IconFox", R.drawable.icon_fox),
+        new Choice("bear", "Oso", "IconBear", R.drawable.icon_bear),
+        new Choice("owl", "Búho", "IconOwl", R.drawable.icon_owl),
+        new Choice("classic", "Clásico", "IconClassic", R.drawable.icon)
     };
     static Choice choice(String id) {
         for (Choice option : CHOICES) if (option.id.equals(id)) return option;
