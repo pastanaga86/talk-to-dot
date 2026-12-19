@@ -13,7 +13,7 @@ Gira el teléfono para usarlo en vertical u horizontal. **Fijar** mantiene la pa
 - **Enfoque**. Toca para empezar o pausar y mantén pulsado para reiniciar con 15, 25, 45 o 60 minutos. Es una cuenta atrás visual, sin alarma. Al volver al panel se recalcula el tiempo restante.
 - **Todoist y Calendario**. Abren las aplicaciones instaladas o la web. El navegador puede usar otra cuenta. Los complementos de Dot se gestionan dentro de ChatGPT.
 - **Consultas**. Cada tarjeta copia una petición al portapapeles de Android y abre tu Dot. Pega el texto en el chat, revísalo y envíalo.
-- **Widgets**. Pulsa una casilla y elige un widget entre los que proporciona Android. Para ver datos de una aplicación debe estar instalada y ofrecer un widget. Puedes sustituirlo o quitarlo del panel.
+- **Hoy**. Es la primera pestaña al abrir Nelphone desde su icono o al encender la pantalla si Nelphone estaba delante. Respeta el bloqueo de Android. Muestra los dos widgets que hayas elegido, por ejemplo, la agenda de Google y la lista de Todoist. En vertical aparecen uno debajo del otro y en horizontal, uno al lado del otro. Pulsa una casilla y elige un widget entre los que proporciona Android. Para ver datos de una aplicación debe estar instalada y ofrecer un widget. Puedes sustituirlo o quitarlo del panel.
 
 El botón de Dot solicita a ChatGPT abrir `https://chatgpt.com/dots`. Si la app no reconoce el enlace, selecciona Dots en ChatGPT. El panel no usa Accesibilidad, micrófono ni permisos de red.
 

@@ -28,7 +28,16 @@ public class MainActivity extends PanelActivity {
     private WidgetSlots slots;
     private SharedPreferences prefs;
     private boolean wide,awake;
+    private static final int TODAY=2;
     private int page, gap;
+    private final BroadcastReceiver screenOff=new BroadcastReceiver() {
+        @Override public void onReceive(Context context,Intent intent) {
+            if(Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
+                page=TODAY;
+                if(hasWindowFocus()) render();
+            }
+        }
+    };
     private long deadline, remaining;
     private float downX,downY;
     private TextView battery, time, date, upcoming, routine, focus, focusHint;
@@ -72,7 +81,10 @@ public class MainActivity extends PanelActivity {
         super.onCreate(b);
         slots=new WidgetSlots(this);
         prefs=getSharedPreferences("desk",0);
-        page=b==null ? prefs.getInt("page",0) : b.getInt("page");
+        page=b==null ? TODAY : b.getInt("page",TODAY);
+        IntentFilter filter=new IntentFilter(Intent.ACTION_SCREEN_OFF);
+        if(Build.VERSION.SDK_INT>=33) registerReceiver(screenOff,filter,Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(screenOff,filter);
         awake=prefs.getBoolean("awake",false);
         deadline=prefs.getLong("end",0);
         remaining=prefs.getLong("remaining",1500000);
@@ -80,8 +92,13 @@ public class MainActivity extends PanelActivity {
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR);
         if(b==null && OPEN_DOT.equals(getIntent().getAction())) openDot();
     }
+    @Override protected void onDestroy() {
+        unregisterReceiver(screenOff);
+        super.onDestroy();
+    }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if(Intent.ACTION_MAIN.equals(intent.getAction())) page=TODAY;
         if(OPEN_DOT.equals(intent.getAction())) openDot();
     }
     @Override protected void onSaveInstanceState(Bundle out) {
@@ -120,7 +137,6 @@ public class MainActivity extends PanelActivity {
     }
     private void select(int p) {
         page=p;
-        prefs.edit().putInt("page",p).apply();
         render();
     }
     LinearLayout stack(boolean horizontal) {
@@ -197,14 +213,14 @@ public class MainActivity extends PanelActivity {
         }
         LinearLayout tabs=stack(true);
         tabs.setGravity(Gravity.CENTER);
-        String[] labels={"Panel","Consultas","Widgets"};
+        String[] labels={"Panel","Consultas","Hoy"};
         for(int i=0;i<3;i++) {
-            int p=i;
-            TextView t=line((i==page?"●  ":"")+labels[i],14,i==page?SKY:SOFT,i==page);
-            t.setSelected(i==page);
+            int p=(i+TODAY)%3;
+            TextView t=line((p==page?"●  ":"")+labels[p],14,p==page?SKY:SOFT,p==page);
+            t.setSelected(p==page);
             t.setGravity(Gravity.CENTER);
             t.setOnClickListener(v->select(p));
-            tabs.addView(t,dp(108),-1);
+            flex(tabs,t,1,0);
         }
         root.addView(tabs,-1,dp(46));
         setContentView(root);
